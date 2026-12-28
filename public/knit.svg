@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="24" viewBox="0 0 72 12" shape-rendering="crispEdges">
+<path fill="#a72b41" d="M0 0h72v12H0z"/><path fill="#096b5c" d="M0 1h72v10H0z"/><path fill="#ffdf99" d="M0 0h72v1H0zm0 11h72v1H0z"/>
+<g id="motif"><path fill="#fff0ce" d="M5 2h2v2h2v1h2v2H9v1H7v2H5V8H3V7H1V5h2V4h2zM2 2h2v2H2zm6 0h2v2H8zM2 8h2v2H2zm6 0h2v2H8z"/><path fill="#fe6c63" d="M5 5h2v2H5zm9-2h3v1h2V3h3v1h1v3h-2v1h-2v1h-2V8h-2V7h-2V4h1z"/></g>
+<use href="#motif" x="24"/><use href="#motif" x="48"/></svg>

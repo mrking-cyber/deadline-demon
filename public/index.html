@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Deadline Demon</title>
+    <meta name="description" content="Turn open GitHub issues into a realistic focus sprint. Ask for a 20-minute plan, a quick win or a festive roast." />
+    <meta property="og:title" content="Deadline Demon" />
+    <meta property="og:description" content="A little holiday imp that turns a GitHub backlog into a plan you can finish." />
+    <link rel="icon" href="imp.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0e0d1d" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="imp.svg" width="40" height="40" alt="" />Deadline<span
+            >Demon</span
+          >
+        </div>
+        <nav id="nav"></nav>
+        <div class="row tools" id="tools"></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="hero">
+        <div class="art"></div>
+        <div id="snow"></div>
+        <div class="intro">
+          <div class="eyebrow" id="tag"></div>
+          <div id="speech" aria-live="polite"></div>
+          <div class="row buttons">
+            <button class="primary" data-a="roast" id="roast"></button
+            ><button data-a="plan" id="plan"></button>
+          </div>
+        </div>
+      </section>
+      <div id="layout">
+        <section id="queue" class="panel"></section>
+        <aside>
+          <section id="stats" class="panel"></section>
+          <section id="clock" class="panel"></section>
+        </aside>
+      </div>
+      <footer>
+        <span id="storage"></span
+        ><button class="quiet" data-a="help">How it works</button>
+      </footer>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div id="notice" role="status"></div>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
