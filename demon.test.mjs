@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import d from "./public/engine.js";
-import { triage, application, repo } from "./server.mjs";
+import { triage, application, repo, githubGateway } from "./server.mjs";
 const day = "2026-12-28";
 const todo = (id, min, rank = 2, due = day) => ({ id, min, rank, due });
 test("Local calendar dates and missing deadlines", () => {
@@ -115,6 +115,33 @@ test("Gateway reads only public issue summaries and drops PRs and other reposito
       repo +
       "/issues?state=open&sort=updated&per_page=100",
   ]);
+});
+test("Discover the custom gateway by API hostname or its configured name", async () => {
+  const calls = [];
+  const base = "http://sprite.internal/v1/gateway/custom_api/example";
+  const connected = { match: "connected", connector: { gateway_base_url: base + "/" } };
+  const find = async (q) => {
+    calls.push(q);
+    return q === "github" ? connected : { match: "none" };
+  };
+  assert.equal(await githubGateway(find), base);
+  assert.deepEqual(calls, ["api.github.com", "github"]);
+  assert.equal(await githubGateway(async (q) => {
+    assert.equal(q, "api.github.com");
+    return connected;
+  }), base);
+});
+test("A restricted or invalid connector cannot redirect issue requests", async () => {
+  let checks = 0;
+  await assert.rejects(githubGateway(async () => {
+    checks++;
+    return { match: "restricted" };
+  }));
+  assert.equal(checks, 1);
+  await assert.rejects(githubGateway(async () => ({
+    match: "connected",
+    connector: { gateway_base_url: "https://gateway.example/?bad=query" },
+  })));
 });
 test("No access to private or renamed repositories", async () => {
   for (const meta of [

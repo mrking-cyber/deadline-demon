@@ -1,4 +1,4 @@
-// Sprites 2 transport. The only authenticated requests allowed are two fixed GitHub GETs.
+// Sprites 2 transport. Only two fixed public GitHub GETs use the connector.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
@@ -8,13 +8,19 @@ import Demon from "./public/engine.js";
 
 export const repo = "expressjs/express";
 const exec = promisify(execFile);
-export async function githubGateway() {
+async function findConnector(query) {
   const { stdout } = await exec(
     "sprite-env",
-    ["connectors", "find", "github"],
+    ["connectors", "find", query],
     { timeout: 5000, maxBuffer: 512000 },
   );
-  const r = JSON.parse(stdout);
+  return JSON.parse(stdout);
+}
+export async function githubGateway(find = findConnector) {
+  // Discover by API host so a public Custom API connection works without OAuth.
+  let r = await find("api.github.com");
+  if (r.match === "available" || r.match === "none")
+    r = await find("github");
   if (r.match !== "connected" || !r.connector?.gateway_base_url)
     throw Error("Connect GitHub for this Sprite first");
   const url = new URL(r.connector.gateway_base_url);

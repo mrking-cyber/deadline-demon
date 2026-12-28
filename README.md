@@ -4,7 +4,7 @@ An opinionated little Christmas imp for people with more unfinished projects tha
 
 ![A 30-second walkthrough showing Ugly sweater mode, importing an Express issue, asking for a 15-minute plan and starting a focus timer](walkthrough.gif)
 
-This recording uses the local version and GitHub’s public API. In Sprite mode, the featured Express lookup uses Fly’s GitHub connector.
+This recording uses the local version and GitHub’s public API. In Sprite mode, the featured Express lookup uses a Fly Custom API connector for GitHub.
 
 ## Run the app
 
@@ -30,23 +30,37 @@ Visit http://localhost:8080. The local server listens on all interfaces. Use a t
 - The planner scores deadline risk, priority and issue age. It reserves time for the highest-risk task, then uses a 0/1 knapsack calculation to maximize the remaining score within the budget. Replan when the list changes. Nothing is scheduled in an external calendar.
 - Tasks are per browser and origin. The first-run tasks are fictional examples. Dates use the device's calendar. Background throttling can delay a completion sound. The timer uses wall-clock time to catch up on return. A day streak counts consecutive completion days, allowing the current day to be in progress.
 - Imports are user-requested snapshots. The job fetches the 100 most recently updated open items, rejects pull requests and shows up to 20 new candidates. Milestones provide due dates when available. Importing never writes to GitHub. The app does not poll or close GitHub issues. Public GitHub API limits apply.
-- The optional Node service runs the same triage code on Fly Sprites 2. The server reads a fixed public repository and its issues via the GitHub connector. It checks visibility, drops unrelated results, strips issue bodies and owner data, scores tasks and caches the response for three minutes. Only the featured repo goes through that gateway. Other public lookups use the browser. The app does not receive GitHub credentials.
+- The optional Node service runs the same triage code on Fly Sprites 2. The server reads a fixed public repository and its issues via a Fly Custom API connector for GitHub. It checks visibility, drops unrelated results, strips issue bodies and owner data, scores tasks and caches the response for three minutes. Only the featured repo goes through that gateway. Other public lookups use the browser. The app does not receive GitHub credentials.
 
 ## Deploy the contest version
 
-For a self-hosted copy, use a fresh Sprite and a GitHub connector. The tests use simulated connector responses. Check your [Fly plan and limits](https://docs.fly.io/about/free-plan) before creating resources.
+For a self-hosted copy, use a fresh Sprite and a Custom API connector to the public GitHub REST API. The tests use simulated connector responses. Check your [Fly plan and limits](https://docs.fly.io/about/free-plan) before creating resources.
 
 1. Install current [flyctl](https://fly.io/docs/flyctl/install/) and sign in to an organization with Sprites 2 enabled. Create a new private Sprite with Node 20+ available on its PATH. Replace YOUR_ORG with your organization slug.
 
        fly auth login
-       fly sprites create -o YOUR_ORG deadline-demon --skip-console
+       fly sprites create -o YOUR_ORG deadline-demon --label project:deadline-demon --skip-console
 
-2. In the Fly dashboard, add the GitHub connector for that organization. Restrict it to your dedicated Sprite and only the public repository metadata and issue GET requests for /repos/expressjs/express and /repos/expressjs/express/issues. Avoid enabling access for unrelated Sprites. Use the least privileged account available. Confirm it is the intended GitHub account. The server discovers the gateway via sprite-env and adds no Authorization header.
+2. In the Fly dashboard, open Sandboxes → Connectors → Add connector → Connect another API. Use the following settings. The public API requires no GitHub login or personal token. The Custom header option sends the value in the Access token field as the specified header. Here that value is GitHub’s [API version](https://docs.github.com/en/rest/about-the-rest-api/api-versions).
+
+   | Setting | Value |
+   | --- | --- |
+   | Base API URL | `https://api.github.com` |
+   | Connection name | `github` |
+   | Authentication method | Custom header |
+   | Custom header name | `X-GitHub-Api-Version` |
+   | Access token (public version string) | `2022-11-28` |
+   | Test URL | `https://api.github.com/repos/expressjs/express/issues?state=open&per_page=1` |
+   | Name prefix | `deadline-demon` |
+   | Labels | `project:deadline-demon` |
+
+   Test the connection and save it. Leave **Allow all sprites** off. Check the authorized Sprite list. Fly matches both the name prefix and the label. The Node server discovers the gateway by hostname or connection name and limits its requests to the Express repository metadata and issue list. Public GitHub rate limits apply.
+
 3. From this folder, run the following command once. It checks the local tests, pushes only the runtime and tests, checks the connector, tests a real read on the Sprite, then registers the HTTP service. It does not change visibility.
 
        bash deploy.sh YOUR_ORG deadline-demon
 
-4. Review the URL and service status. Check the private app's GitHub import for expressjs/express. If the read fails, verify GitHub connector permissions, allowed paths and service logs. The service deliberately reports an error when the required connector fails. The script refuses to overwrite an existing deployment folder. To diagnose a failed first run after extraction, use fly sprites exec and retry the failing check inside that directory before registering the service.
+4. Review the URL and service status. Check the private app's GitHub import for expressjs/express. If the read fails, verify the Sprite label, connector test, GitHub rate limit and service logs. The service deliberately reports an error when the required connector fails. The script refuses to overwrite an existing deployment folder. The installer checks a staging copy before moving it into the deployment folder. If registration then fails, inspect the service and files before repeating the registration step.
 5. Before a public launch, check costs and make sure the Sprite contains no unrelated services or private data. For an approved public launch only, the visibility command is below. Change public to sprite to restore private access.
 
        fly sprites config update -o YOUR_ORG deadline-demon --url-auth public
