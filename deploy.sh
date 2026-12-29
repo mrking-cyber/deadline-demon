@@ -10,6 +10,7 @@ options=(-o "$org" -s "$name")
 bundle=$(mktemp)
 trap 'rm -f "$bundle"' EXIT
 tar -cf "$bundle" public server.mjs package.json demon.test.mjs
+chmod 0644 "$bundle"  # Only public release files. Fly preserves this mode on the root-owned copy.
 fly sprites file push "${options[@]}" "$bundle" /tmp/deadline-demon.tar
 fly sprites exec "${options[@]}" -- sh -lc '
   set -eu

@@ -1,5 +1,7 @@
 # Deadline Demon
 
+[Open Deadline Demon on Fly](https://deadline-demon-caqge.sprites.app/) · [Watch the local walkthrough](walkthrough.gif)
+
 An opinionated little Christmas imp for people with more unfinished projects than free evenings. It turns open GitHub issues into a finite work session. Ask for a quick win, a deadline rescue or a plan with a time limit. Checking off a task only affects your own list.
 
 ![A 30-second walkthrough showing Ugly sweater mode, importing an Express issue, asking for a 15-minute plan and starting a focus timer](walkthrough.gif)
